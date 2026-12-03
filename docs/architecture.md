@@ -13,7 +13,7 @@ Flutter Android / iOS
 - Listing details and external seller contact
 - Project contact screen
 - Feature-first Dart layers: presentation, domain, data, and core
-- Supabase public anon key plus a constrained read-only RPC
+- Supabase public publishable key plus a constrained read-only RPC
 - Postgres listings table with RLS and PostGIS geography index
 
 ## Mobile architecture
@@ -21,7 +21,7 @@ Flutter Android / iOS
 - Feature-first: discovery and project contact are isolated features.
 - Repository boundary: UI depends on ListingRepository, not directly on PostgREST.
 - Dependency injection: Riverpod provides repositories and location services.
-- Configuration: Supabase URL and public anon key are compile-time Dart defines.
+- Configuration: Supabase URL and public publishable key are compile-time Dart defines.
 - Failure states: unconfigured backend, empty results, location denial, and network failures have separate user-facing states.
 - No account flow: there is no sign-in screen or user profile dependency in discovery.
 

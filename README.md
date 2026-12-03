@@ -22,10 +22,10 @@ Backend configuration is supplied at build time:
 ```bash
 flutter run \
   --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_ANON_KEY
 ```
 
-The anon key is a public client key, not a secret. Database permissions and RPC security are the security boundary. Do not put service-role keys, database passwords, or other privileged credentials in the mobile app.
+The publishable key is a public client key, not a secret. Database permissions and RPC security are the security boundary. Do not put service-role keys, database passwords, or other privileged credentials in the mobile app.
 
 Apply the SQL migration in `backend/supabase/migrations/` to a Supabase project with PostGIS enabled. A self-hosted Supabase stack is also supported. Without backend configuration, the app starts in an explicit setup state and does not invent nearby listings.
 

@@ -26,7 +26,7 @@ Do not add always/background location capabilities.
 
 ## Backend configuration
 
-    flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+    flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_ANON_KEY
 
 Apply backend/supabase/migrations/0001_nearby_discovery.sql using a privileged migration connection. Never add a service-role key to Dart source, build arguments that are committed, CI logs, or mobile binaries.
 
