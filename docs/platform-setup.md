@@ -2,7 +2,7 @@
 
 The tracked source is a Flutter application. Flutter's native runner folders can be generated with the stable Flutter SDK after cloning:
 
-    flutter create --project-name near --platforms=android,ios .
+    ./tool/bootstrap_platforms.sh
 
 This command generates Android Gradle and iOS Xcode runner projects for the Flutter SDK installed on the developer machine. Commit generated platform files after reviewing them in the target SDK version.
 
@@ -26,7 +26,7 @@ Do not add always/background location capabilities.
 
 ## Backend configuration
 
-    flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_ANON_KEY
+    flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
 
 Apply backend/supabase/migrations/0001_nearby_discovery.sql using a privileged migration connection. Never add a service-role key to Dart source, build arguments that are committed, CI logs, or mobile binaries.
 

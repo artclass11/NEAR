@@ -15,27 +15,51 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  quality:
-    name: Format, analyze and test
+  android:
+    name: Analyze, test and build Android
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-
+      - name: Generate native runners and configure location consent
+        run: ./tool/bootstrap_platforms.sh
       - name: Install dependencies
         run: flutter pub get
-
       - name: Format Dart files
         run: dart format lib test
-
       - name: Static analysis
         run: flutter analyze --fatal-infos
-
       - name: Unit and widget tests
         run: flutter test --reporter expanded
+      - name: Build Android debug APK
+        run: flutter build apk --debug
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: near-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  ios:
+    name: Build iOS without signing
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate native runners and configure location consent
+        run: ./tool/bootstrap_platforms.sh
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Build iOS simulator/device app without signing
+        run: flutter build ios --no-codesign

@@ -9,6 +9,6 @@ class AppConfig {
     return uri != null &&
         (uri.scheme == 'https' || uri.scheme == 'http') &&
         uri.host.isNotEmpty &&
-        supabaseAnonKey.trim().isNotEmpty;
+        supabasePublishableKey.trim().isNotEmpty;
   }
 }

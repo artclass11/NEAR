@@ -22,7 +22,7 @@ Backend configuration is supplied at build time:
 ```bash
 flutter run \
   --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
-  --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_ANON_KEY
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
 ```
 
 The publishable key is a public client key, not a secret. Database permissions and RPC security are the security boundary. Do not put service-role keys, database passwords, or other privileged credentials in the mobile app.
@@ -35,7 +35,7 @@ Prerequisites: Flutter stable SDK and Dart bundled with Flutter.
 
 ```bash
 flutter pub get
-dart format --output=none --set-exit-if-changed .
+dart format lib test
 flutter analyze
 flutter test
 ```
@@ -43,7 +43,7 @@ flutter test
 Generate platform runner projects when setting up a fresh checkout:
 
 ```bash
-flutter create --project-name near --platforms=android,ios .
+./tool/bootstrap_platforms.sh
 ```
 
 Then run on an attached device or simulator:
