@@ -183,7 +183,7 @@ jobs:
           path: .
 
       - name: Create pull request for safe fixes and compatible dependency updates
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ github.token }}
           branch: automation/daily-maintenance
