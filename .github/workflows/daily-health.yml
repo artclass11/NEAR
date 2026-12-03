@@ -1,0 +1,247 @@
+name: NEAR Daily Health, Self-Heal & Improvement
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: near-daily-health
+  cancel-in-progress: false
+
+jobs:
+  maintenance:
+    name: Safe repairs and dependency refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate platform runner templates
+        run: ./tool/bootstrap_platforms.sh
+
+      - name: Resolve and refresh compatible dependencies
+        run: |
+          flutter pub get
+          flutter pub upgrade
+
+      - name: Apply safe automated Dart fixes
+        run: dart fix --apply
+
+      - name: Format Dart source and tests
+        run: dart format lib test
+
+      - name: Analyze repaired source
+        run: flutter analyze --fatal-infos
+
+      - name: Run unit and widget tests
+        run: flutter test --reporter expanded
+
+      - name: Upload tested maintenance candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: near-maintenance-candidate
+          path: |
+            lib/
+            test/
+            pubspec.lock
+          if-no-files-found: error
+          retention-days: 2
+
+  android:
+    name: Android daily test and build
+    needs: maintenance
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download tested maintenance candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: near-maintenance-candidate
+          path: .
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android runner
+        run: ./tool/bootstrap_platforms.sh
+
+      - name: Install locked dependencies
+        run: flutter pub get
+
+      - name: Verify analysis and tests
+        run: |
+          flutter analyze --fatal-infos
+          flutter test --reporter expanded
+
+      - name: Build Android with clean-retry recovery
+        shell: bash
+        run: |
+          if ! flutter build apk --debug; then
+            echo "First Android build failed; running one clean recovery attempt."
+            flutter clean
+            flutter pub get
+            flutter build apk --debug
+          fi
+
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: near-android-daily
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  ios:
+    name: iOS daily test and build
+    needs: maintenance
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download tested maintenance candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: near-maintenance-candidate
+          path: .
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate iOS runner
+        run: ./tool/bootstrap_platforms.sh
+
+      - name: Install locked dependencies
+        run: flutter pub get
+
+      - name: Verify analysis and tests
+        run: |
+          flutter analyze --fatal-infos
+          flutter test --reporter expanded
+
+      - name: Build iOS without signing with clean-retry recovery
+        shell: bash
+        run: |
+          if ! flutter build ios --no-codesign; then
+            echo "First iOS build failed; running one clean recovery attempt."
+            flutter clean
+            flutter pub get
+            flutter build ios --no-codesign
+          fi
+
+      - name: Package unsigned iOS build for developer testing
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/ios/iphoneos/Runner.app \
+            near-ios-unsigned-developer-build.zip
+
+      - name: Upload unsigned iOS developer build
+        uses: actions/upload-artifact@v4
+        with:
+          name: near-ios-unsigned-developer-build
+          path: near-ios-unsigned-developer-build.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  propose-improvements:
+    name: Propose validated daily improvements
+    needs: [maintenance, android, ios]
+    if: ${{ needs.maintenance.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download tested maintenance candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: near-maintenance-candidate
+          path: .
+
+      - name: Create pull request for safe fixes and compatible dependency updates
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: automation/daily-maintenance
+          delete-branch: true
+          add-paths: |
+            lib/**
+            test/**
+            pubspec.lock
+          commit-message: "chore: apply validated daily maintenance"
+          title: "chore: daily tested maintenance and dependency refresh"
+          body: |
+            ## Automated NEAR maintenance
+
+            This pull request contains only safe Dart fixes, formatting changes, and compatible dependency lockfile updates.
+
+            Validation completed before opening this PR:
+            - Flutter static analysis
+            - Unit and widget tests
+            - Android debug APK build
+            - iOS unsigned build
+
+            Review the dependency and source diff before merging.
+
+  report-failure:
+    name: Report and preserve failed daily health check
+    needs: [maintenance, android, ios, propose-improvements]
+    if: ${{ always() && (needs.maintenance.result == 'failure' || needs.android.result == 'failure' || needs.ios.result == 'failure' || needs.propose-improvements.result == 'failure') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create or update one open health issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "[NEAR] Daily mobile health check needs attention";
+            const body = [
+              "The daily NEAR maintenance workflow did not complete successfully.",
+              "",
+              "The workflow attempts safe Dart fixes, compatible dependency refresh, analysis, tests, Android build, and iOS build.",
+              "",
+              "Review the failing job and logs here:",
+              process.env.RUN_URL,
+              "",
+              "This issue is updated rather than duplicated on each scheduled run."
+            ].join("\n");
+            const { owner, repo } = context.repo;
+            const openIssues = await github.paginate(
+              github.rest.issues.listForRepo,
+              { owner, repo, state: "open", per_page: 100 }
+            );
+            const existing = openIssues.find(
+              issue => !issue.pull_request && issue.title === title
+            );
+            if (existing) {
+              await github.rest.issues.update({
+                owner, repo, issue_number: existing.number, body
+              });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, body });
+            }
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
