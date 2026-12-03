@@ -86,6 +86,6 @@ class Listing {
     if (distance == null) return locality;
     if (distance < 1000) return '$distance m away';
     final kilometres = distance / 1000;
-    return kilometres.toStringAsFixed(kilometres < 10 ? 1 : 0) + ' km away';
+    return '${kilometres.toStringAsFixed(kilometres < 10 ? 1 : 0)} km away';
   }
 }

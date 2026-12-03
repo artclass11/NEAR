@@ -324,7 +324,7 @@ class _ListingTile extends StatelessWidget {
         title: Text(listing.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 5),
-          child: Text(listing.category + ' · ' + listing.distanceLabel),
+          child: Text('${listing.category} · ${listing.distanceLabel}'),
         ),
         trailing: listing.priceLabel == null
             ? const Icon(Icons.chevron_right_rounded)
