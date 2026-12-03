@@ -1,73 +1,21 @@
+<div align="center">
+
 # NEAR
 
-**Find products and services around you. No account required.**
+**Find products and services nearby. No login needed.**
 
-NEAR is a minimal, privacy-conscious local discovery app for Android and iOS. People can search nearby products and services, filter results, inspect listing details, and contact providers without signing in.
+<a href="https://github.com/artclass11/NEAR/releases/download/android-latest/near-android.apk">
+  <img src="https://img.shields.io/badge/Download%20Android-APK-315C49?style=for-the-badge&logo=android&logoColor=white" alt="Download NEAR for Android">
+</a>
 
-## Product principles
+<p>Download the APK, open it on your Android phone, and follow the install prompt.</p>
 
-- **Browse without login:** discovery is public and does not require an account.
-- **Location with consent:** location is requested only when the user asks to search nearby. Manual area search remains possible.
-- **Privacy by design:** precise device coordinates are used for the search request and are not persisted by the app. Public search returns approximate distance, not sellers' raw coordinates.
-- **Safe publishing:** public browsing is separate from listing submission and moderation. Never grant unrestricted anonymous database writes.
-- **Simple, accessible UI:** a fast search-first experience with clear product/service filters and useful empty/error states.
-- **One codebase:** Flutter / Dart for Android and iOS.
+<p><sub>Preview build · Live nearby listings require backend setup. iOS store release coming soon.</sub></p>
 
-## Current implementation
+---
 
-This repository is being bootstrapped with a feature-first Flutter architecture, a Supabase/Postgres + PostGIS search adapter, a public read-only search RPC, security migration, and CI checks.
+**Want to buy or license NEAR?**
 
-Backend configuration is supplied at build time:
+<a href="https://www.instagram.com/amormagics/">Contact us on Instagram · @amormagics</a>
 
-```bash
-flutter run \
-  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
-  --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
-```
-
-The publishable key is a public client key, not a secret. Database permissions and RPC security are the security boundary. Do not put service-role keys, database passwords, or other privileged credentials in the mobile app.
-
-Apply the SQL migration in `backend/supabase/migrations/` to a Supabase project with PostGIS enabled. A self-hosted Supabase stack is also supported. Without backend configuration, the app starts in an explicit setup state and does not invent nearby listings.
-
-## Development
-
-Prerequisites: Flutter stable SDK and Dart bundled with Flutter.
-
-```bash
-flutter pub get
-dart format lib test
-flutter analyze
-flutter test
-```
-
-Generate platform runner projects when setting up a fresh checkout:
-
-```bash
-./tool/bootstrap_platforms.sh
-```
-
-Then run on an attached device or simulator:
-
-```bash
-flutter run
-```
-
-Android and iOS location permission declarations are documented in `docs/platform-setup.md`.
-
-## Listing workflow and abuse prevention
-
-NEAR's first milestone is anonymous discovery. The database migration exposes published listings through a constrained, rate-limitable search RPC and does not grant anonymous INSERT, UPDATE, or DELETE access. A future seller submission endpoint must be server-side, validate payloads, apply rate limits and bot protection, and queue submissions for moderation before publication.
-
-## Project enquiries
-
-Interested in buying or licensing the NEAR project?
-
-**Instagram:** https://www.instagram.com/amormagics/
-
-## Architecture
-
-See [docs/architecture.md](docs/architecture.md) and [docs/platform-setup.md](docs/platform-setup.md).
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+</div>

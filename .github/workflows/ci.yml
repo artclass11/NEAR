@@ -18,6 +18,8 @@ jobs:
   android:
     name: Analyze, test and build Android
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,13 +40,28 @@ jobs:
         run: flutter test --reporter expanded
       - name: Build Android debug APK
         run: flutter build apk --debug
-      - name: Upload Android debug APK
+      - name: Upload Android debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: near-android-debug
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+      - name: Publish or refresh public Android download
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-assets
+          cp build/app/outputs/flutter-apk/app-debug.apk release-assets/near-android.apk
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release upload android-latest release-assets/near-android.apk --clobber
+          else
+            gh release create android-latest release-assets/near-android.apk \
+              --title "NEAR Android Preview" \
+              --notes "Latest automatically built NEAR Android preview APK. This is a preview build; live listing search requires a configured backend." \
+              --prerelease
+          fi
 
   ios:
     name: Build iOS without signing
@@ -61,5 +78,5 @@ jobs:
         run: ./tool/bootstrap_platforms.sh
       - name: Install dependencies
         run: flutter pub get
-      - name: Build iOS simulator/device app without signing
+      - name: Build iOS without signing
         run: flutter build ios --no-codesign
