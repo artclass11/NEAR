@@ -50,7 +50,7 @@ jobs:
         run: flutter test --reporter expanded
 
       - name: Upload tested maintenance candidate
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: near-maintenance-candidate
           path: |
@@ -103,7 +103,7 @@ jobs:
           fi
 
       - name: Upload Android debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: near-android-daily
           path: build/app/outputs/flutter-apk/app-debug.apk
@@ -159,7 +159,7 @@ jobs:
             near-ios-unsigned-developer-build.zip
 
       - name: Upload unsigned iOS developer build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: near-ios-unsigned-developer-build
           path: near-ios-unsigned-developer-build.zip
