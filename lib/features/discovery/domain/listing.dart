@@ -47,9 +47,8 @@ class Listing {
     if (type == null) throw const FormatException('Unknown listing type.');
 
     final createdAtValue = map['created_at'];
-    final createdAt = createdAtValue is String
-        ? DateTime.tryParse(createdAtValue)
-        : null;
+    final createdAt =
+        createdAtValue is String ? DateTime.tryParse(createdAtValue) : null;
     final rawDistance = map['distance_meters'];
 
     return Listing(

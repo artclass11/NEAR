@@ -2,7 +2,8 @@ class AppConfig {
   const AppConfig._();
 
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  static const supabasePublishableKey =
+      String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 
   static bool get isBackendConfigured {
     final uri = Uri.tryParse(supabaseUrl);
