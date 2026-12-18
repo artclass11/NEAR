@@ -74,7 +74,8 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Could not load listings. Check your connection and try again.';
+        _error =
+            'Could not load listings. Check your connection and try again.';
         _searched = true;
       });
     } finally {
@@ -88,9 +89,8 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
       _locationNote = null;
     });
     try {
-      final position = await ref
-          .read(deviceLocationServiceProvider)
-          .getCurrentPosition();
+      final position =
+          await ref.read(deviceLocationServiceProvider).getCurrentPosition();
       if (!mounted) return;
       setState(() {
         _lat = position.latitude;
@@ -137,7 +137,9 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
           children: [
             Icon(Icons.near_me_rounded, color: Color(0xFF365B4A)),
             SizedBox(width: 8),
-            Text('NEAR', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+            Text('NEAR',
+                style:
+                    TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4)),
           ],
         ),
         actions: [
@@ -186,12 +188,14 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
                       : 'Searching near you'),
               style: OutlinedButton.styleFrom(
                 alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               ),
             ),
             if (_locationNote != null) ...[
               const SizedBox(height: 7),
-              Text(_locationNote!, style: Theme.of(context).textTheme.bodySmall),
+              Text(_locationNote!,
+                  style: Theme.of(context).textTheme.bodySmall),
             ],
             const SizedBox(height: 14),
             TextField(
@@ -212,15 +216,27 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
             Wrap(
               spacing: 8,
               children: [
-                _TypeChip(label: 'All', selected: _type == null, onTap: () => _setType(null)),
-                _TypeChip(label: 'Products', selected: _type == ListingType.product, onTap: () => _setType(ListingType.product)),
-                _TypeChip(label: 'Services', selected: _type == ListingType.service, onTap: () => _setType(ListingType.service)),
+                _TypeChip(
+                    label: 'All',
+                    selected: _type == null,
+                    onTap: () => _setType(null)),
+                _TypeChip(
+                    label: 'Products',
+                    selected: _type == ListingType.product,
+                    onTap: () => _setType(ListingType.product)),
+                _TypeChip(
+                    label: 'Services',
+                    selected: _type == ListingType.service,
+                    onTap: () => _setType(ListingType.service)),
               ],
             ),
             const SizedBox(height: 28),
             Text(
               _lat == null ? 'Explore listings' : 'Near you',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 12),
             if (_loading && !_searched)
@@ -232,7 +248,8 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
               const _MessagePanel(
                 icon: Icons.cloud_off_outlined,
                 title: 'Discovery is not connected yet',
-                message: 'Configure the Supabase project URL and public anon key, then apply the database migration.',
+                message:
+                    'Configure the Supabase project URL and public anon key, then apply the database migration.',
               )
             else if (_error != null)
               _MessagePanel(
@@ -245,7 +262,8 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
               const _MessagePanel(
                 icon: Icons.storefront_outlined,
                 title: 'Nothing here yet',
-                message: 'Try another search or explore all areas. Published local listings will appear here.',
+                message:
+                    'Try another search or explore all areas. Published local listings will appear here.',
               )
             else
               ..._listings.map(
@@ -265,10 +283,16 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
             const Divider(height: 1),
             const SizedBox(height: 16),
             Text('Have a project enquiry?',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 5),
             Text('NEAR is available for project purchase or licensing.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF66716B))),
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(color: const Color(0xFF66716B))),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -285,7 +309,8 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
 }
 
 class _TypeChip extends StatelessWidget {
-  const _TypeChip({required this.label, required this.selected, required this.onTap});
+  const _TypeChip(
+      {required this.label, required this.selected, required this.onTap});
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -319,16 +344,19 @@ class _ListingTile extends StatelessWidget {
         leading: CircleAvatar(
           backgroundColor: const Color(0xFFEDF2EE),
           foregroundColor: const Color(0xFF365B4A),
-          child: Icon(product ? Icons.inventory_2_outlined : Icons.handyman_outlined),
+          child: Icon(
+              product ? Icons.inventory_2_outlined : Icons.handyman_outlined),
         ),
-        title: Text(listing.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title:
+            Text(listing.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 5),
           child: Text('${listing.category} · ${listing.distanceLabel}'),
         ),
         trailing: listing.priceLabel == null
             ? const Icon(Icons.chevron_right_rounded)
-            : Text(listing.priceLabel!, style: const TextStyle(fontWeight: FontWeight.w700)),
+            : Text(listing.priceLabel!,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
         onTap: onTap,
       ),
     );
@@ -359,10 +387,13 @@ class _MessagePanel extends StatelessWidget {
           children: [
             Icon(icon, size: 32, color: const Color(0xFF365B4A)),
             const SizedBox(height: 11),
-            Text(title, textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            Text(title,
+                textAlign: TextAlign.center,
+                style:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: 6),
-            Text(message, textAlign: TextAlign.center,
+            Text(message,
+                textAlign: TextAlign.center,
                 style: const TextStyle(color: Color(0xFF66716B), height: 1.4)),
             if (action != null) ...[
               const SizedBox(height: 12),

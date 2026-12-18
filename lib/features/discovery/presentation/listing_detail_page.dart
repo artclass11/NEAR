@@ -9,13 +9,12 @@ class ListingDetailPage extends StatelessWidget {
 
   Future<void> _contactSeller(BuildContext context) async {
     final phone = listing.contactPhone;
-    final parsed = listing.contactUrl == null
-        ? null
-        : Uri.tryParse(listing.contactUrl!);
-    final safeUrl = parsed != null &&
-            (parsed.scheme == 'https' || parsed.scheme == 'http')
-        ? parsed
-        : null;
+    final parsed =
+        listing.contactUrl == null ? null : Uri.tryParse(listing.contactUrl!);
+    final safeUrl =
+        parsed != null && (parsed.scheme == 'https' || parsed.scheme == 'http')
+            ? parsed
+            : null;
     final uri = phone != null ? Uri(scheme: 'tel', path: phone) : safeUrl;
 
     if (uri == null) {
@@ -83,7 +82,8 @@ class ListingDetailPage extends StatelessWidget {
           _DetailRow(icon: Icons.category_outlined, label: listing.category),
           _DetailRow(icon: Icons.store_outlined, label: listing.sellerName),
           _DetailRow(icon: Icons.place_outlined, label: listing.locality),
-          _DetailRow(icon: Icons.near_me_outlined, label: listing.distanceLabel),
+          _DetailRow(
+              icon: Icons.near_me_outlined, label: listing.distanceLabel),
           const SizedBox(height: 28),
           FilledButton.icon(
             onPressed: () => _contactSeller(context),
